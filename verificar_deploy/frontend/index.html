@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Verificação de Deploy</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+    <header>
+        <h1>Verificação de Deploy de Software</h1>
+        <p id="subtitle" class="subtitle">Carregando dados...</p>
+        <div class="controls">
+            <button id="btnColeta" onclick="iniciarColeta()">Iniciar Coleta</button>
+            <span id="statusColeta" class="status-text"></span>
+        </div>
+    </header>
+
+    <main class="grid">
+        <section class="card">
+            <h2>Distribuição: Usuário vs Deploy</h2>
+            <canvas id="chartPizza"></canvas>
+        </section>
+
+        <section class="card">
+            <h2>Top 20 Softwares Instalados por Usuários</h2>
+            <canvas id="chartTopSw"></canvas>
+        </section>
+
+        <section class="card">
+            <h2>Top 20 Máquinas com Mais Softwares do Usuário</h2>
+            <canvas id="chartTopMaq"></canvas>
+        </section>
+
+        <section class="card full-width">
+            <h2>Instalações por Mês</h2>
+            <canvas id="chartTimeline"></canvas>
+        </section>
+
+        <section class="card full-width" id="secaoTabelas" style="display:none;">
+            <h2>Cobertura dos Softwares Obrigatórios</h2>
+            <p class="subtitle" style="margin-bottom:12px;">Quantidade de máquinas que possuem cada software obrigatório instalado</p>
+            <table class="tabela-sw">
+                <thead><tr><th>Software Obrigatório</th><th>Máquinas com</th><th>Total Máquinas</th><th>Cobertura</th></tr></thead>
+                <tbody id="tabelaObrigatorios"></tbody>
+            </table>
+
+            <h2 style="margin-top:32px;">Quantidade de Softwares Instalados (Padrão + Suíte)</h2>
+            <p class="subtitle" style="margin-bottom:12px;">Total de softwares encontrados por tipo</p>
+            <table class="tabela-sw">
+                <thead><tr><th>Tipo</th><th>Quantidade de Softwares Distintos</th><th>Total de Instalações</th></tr></thead>
+                <tbody id="tabelaResumo"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="charts.js"></script>
+</body>
+</html>
