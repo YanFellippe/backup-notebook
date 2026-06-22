@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação de Whitelist — Computer #11710</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #00d4ff; font-size: 22px; margin-bottom: 8px; }
+        .subtitle { color: #888; font-size: 14px; }
+        .controls {
+            margin-top: 15px;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+        }
+        button {
+            background: #00d4ff; color: #1a1a2e; border: none;
+            padding: 10px 24px; border-radius: 8px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+        button:hover { opacity: 0.85; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .status-text { color: #aaa; font-size: 13px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .section { background: #16213e; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .section h2 { font-size: 15px; color: #00d4ff; margin-bottom: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #2a2a4a; }
+        th { color: #888; font-weight: 600; }
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 11px; font-weight: 600;
+        }
+        .badge-ok { background: #2ecc71; color: #1a1a2e; }
+        .badge-missing { background: #e74c3c; color: #fff; }
+        .badge-extra { background: #f39c12; color: #1a1a2e; }
+        #resultado { display: none; }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-box { background: #16213e; border-radius: 12px; padding: 20px; }
+        .chart-box h2 { font-size: 15px; color: #00d4ff; margin-bottom: 12px; }
+        canvas { max-height: 300px; }
+        @media (max-width: 700px) { .charts-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Verificação de Softwares Permitidos</h1>
+        <p class="subtitle">Computer ID: 11710</p>
+        <div class="controls">
+            <button id="btnVerificar" onclick="iniciarVerificacao()">Verificar Softwares</button>
+            <span id="statusText" class="status-text"></span>
+        </div>
+    </header>
+
+    <div class="container" id="resultado">
+        <div class="section" style="margin-bottom: 20px;">
+            <h2>Softwares Obrigatórios — Instalados vs Não Instalados</h2>
+            <canvas id="chartObrigatorios" style="max-height: 300px;"></canvas>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-box">
+                <h2>Permitidos vs Não Categorizados</h2>
+                <canvas id="chartPizza"></canvas>
+            </div>
+            <div class="chart-box">
+                <h2>Cobertura dos Softwares Permitidos</h2>
+                <canvas id="chartWhitelist"></canvas>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Softwares Obrigatórios</h2>
+            <table>
+                <thead><tr><th>Software</th><th>Status</th></tr></thead>
+                <tbody id="tabelaObrigatorios"></tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Softwares Permitidos (Opcionais)</h2>
+            <table>
+                <thead><tr><th>Software</th><th>Status</th></tr></thead>
+                <tbody id="tabelaWhitelist"></tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Softwares Não Categorizados (<span id="countNaoCat">0</span>)</h2>
+            <table>
+                <thead><tr><th>Software</th><th>Versão</th><th>Conta</th></tr></thead>
+                <tbody id="tabelaNaoCat"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function iniciarVerificacao() {
+            const btn = document.getElementById('btnVerificar');
+            const status = document.getElementById('statusText');
+            btn.disabled = true;
+            btn.textContent = 'Verificando...';
+            status.textContent = 'Consultando API...';
+
+            try {
+                const resp = await fetch('/api/verificar', { method: 'POST' });
+                if (!resp.ok) {
+                    const d = await resp.json();
+                    status.textContent = d.msg;
+                    btn.disabled = false;
+                    btn.textContent = 'Verificar Softwares';
+                    return;
+                }
+                pollingStatus();
+            } catch (e) {
+                status.textContent = 'Erro ao iniciar.';
+                btn.disabled = false;
+                btn.textContent = 'Verificar Softwares';
+            }
+        }
+
+        function pollingStatus() {
+            const btn = document.getElementById('btnVerificar');
+            const status = document.getElementById('statusText');
+
+            const interval = setInterval(async () => {
+                const resp = await fetch('/api/status');
+                const data = await resp.json();
+
+                if (data.erro) {
+                    status.textContent = 'Erro: ' + data.erro;
+                    clearInterval(interval);
+                    btn.disabled = false;
+                    btn.textContent = 'Verificar Softwares';
+                    return;
+                }
+
+                if (!data.rodando && data.resultado) {
+                    clearInterval(interval);
+                    status.textContent = `Concluído — ${data.resultado.total_instalados} softwares encontrados.`;
+                    btn.disabled = false;
+                    btn.textContent = 'Verificar Novamente';
+                    renderResultado(data.resultado);
+                }
+            }, 1000);
+        }
+
+        function renderResultado(resultado) {
+            document.getElementById('resultado').style.display = 'block';
+
+            // Gráficos
+            renderCharts(resultado);
+
+            // Obrigatórios
+            const tbObrigatorios = document.getElementById('tabelaObrigatorios');
+            tbObrigatorios.innerHTML = resultado.obrigatorios.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.instalado
+                        ? '<span class="badge badge-ok">Instalado</span>'
+                        : '<span class="badge badge-missing">NÃO INSTALADO</span>'
+                    }</td>
+                </tr>
+            `).join('');
+
+            // Whitelist (opcionais)
+            const tbWhitelist = document.getElementById('tabelaWhitelist');
+            tbWhitelist.innerHTML = resultado.whitelist.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.instalado
+                        ? '<span class="badge badge-ok">Instalado</span>'
+                        : '<span class="badge badge-missing">Não encontrado</span>'
+                    }</td>
+                </tr>
+            `).join('');
+
+            // Não categorizados
+            const naoCat = resultado.nao_categorizados;
+            document.getElementById('countNaoCat').textContent = naoCat.length;
+            const tbNaoCat = document.getElementById('tabelaNaoCat');
+            tbNaoCat.innerHTML = naoCat.map(s => `
+                <tr>
+                    <td>${s.name}</td>
+                    <td>${s.version || '—'}</td>
+                    <td>${s.conta || '—'}</td>
+                </tr>
+            `).join('');
+        }
+
+        let chartPizza = null;
+        let chartWhitelist = null;
+        let chartObrigatorios = null;
+
+        function renderCharts(resultado) {
+            const homologados = resultado.whitelist.filter(w => w.instalado).length;
+            const naoCategorizados = resultado.nao_categorizados.length;
+
+            // Destruir gráficos anteriores se existirem
+            if (chartPizza) chartPizza.destroy();
+            if (chartWhitelist) chartWhitelist.destroy();
+            if (chartObrigatorios) chartObrigatorios.destroy();
+
+            // Gráfico de pizza: Softwares Obrigatórios (instalados vs não instalados)
+            const obrigInstalados = resultado.obrigatorios.filter(o => o.instalado).length;
+            const obrigAusentes = resultado.obrigatorios.filter(o => !o.instalado).length;
+
+            chartObrigatorios = new Chart(document.getElementById('chartObrigatorios'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Instalados', 'Não Instalados'],
+                    datasets: [{
+                        data: [obrigInstalados, obrigAusentes],
+                        backgroundColor: ['#2ecc71', '#e74c3c']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#eee' } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.label}: ${ctx.raw} de ${resultado.obrigatorios.length}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Pizza: categorizados vs não categorizados
+            chartPizza = new Chart(document.getElementById('chartPizza'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Categorizados', 'Não Categorizados'],
+                    datasets: [{
+                        data: [homologados, naoCategorizados],
+                        backgroundColor: ['#2ecc71', '#f39c12']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#eee' } }
+                    }
+                }
+            });
+
+            // Barra: cobertura da whitelist (instalado vs não encontrado)
+            const instalados = resultado.whitelist.filter(w => w.instalado).length;
+            const ausentes = resultado.whitelist.filter(w => !w.instalado).length;
+
+            chartWhitelist = new Chart(document.getElementById('chartWhitelist'), {
+                type: 'bar',
+                data: {
+                    labels: ['Instalados', 'Não Encontrados'],
+                    datasets: [{
+                        label: 'Softwares Permitidos',
+                        data: [instalados, ausentes],
+                        backgroundColor: ['#2ecc71', '#e74c3c']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#eee' } },
+                        y: { ticks: { color: '#eee', stepSize: 1 }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

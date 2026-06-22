@@ -1,0 +1,69 @@
+{
+  "proxima_pagina": 2,
+  "chamados_abertos": [
+    {
+      "data": "2026-06-22T09:28:16.227377",
+      "computer_id": 136118,
+      "computer_name": "MRRPU346721",
+      "request_id": "6194",
+      "percentual": 58,
+      "ausentes": 8
+    },
+    {
+      "data": "2026-06-22T09:28:48.230016",
+      "computer_id": 136117,
+      "computer_name": "MSPPRF332039",
+      "request_id": "6195",
+      "percentual": 42,
+      "ausentes": 11
+    },
+    {
+      "data": "2026-06-22T09:29:26.952842",
+      "computer_id": 136116,
+      "computer_name": "NDFDTI13300283",
+      "request_id": "6196",
+      "percentual": 42,
+      "ausentes": 11
+    },
+    {
+      "data": "2026-06-22T09:29:56.136741",
+      "computer_id": 136110,
+      "computer_name": "NSPSAD13301618",
+      "request_id": "6197",
+      "percentual": 58,
+      "ausentes": 8
+    },
+    {
+      "data": "2026-06-22T09:30:27.091115",
+      "computer_id": 136109,
+      "computer_name": "NBAPF13302805",
+      "request_id": "6198",
+      "percentual": 53,
+      "ausentes": 9
+    },
+    {
+      "data": "2026-06-22T09:30:54.628135",
+      "computer_id": 136106,
+      "computer_name": "MDFSAD283002",
+      "request_id": "6199",
+      "percentual": 58,
+      "ausentes": 8
+    },
+    {
+      "data": "2026-06-22T09:31:32.143336",
+      "computer_id": 136104,
+      "computer_name": "MDFGABAGU349606",
+      "request_id": "6200",
+      "percentual": 53,
+      "ausentes": 9
+    },
+    {
+      "data": "2026-06-22T09:32:14.731369",
+      "computer_id": 136098,
+      "computer_name": "NSPCJU13302356",
+      "request_id": "6201",
+      "percentual": 58,
+      "ausentes": 8
+    }
+  ]
+}
