@@ -1,0 +1,16 @@
+# Credenciais e segredos — NUNCA versionar
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Saídas locais
+*.csv
+*.log
+
+# Checkpoints de coleta (progresso temporário)
+checkpoints/
